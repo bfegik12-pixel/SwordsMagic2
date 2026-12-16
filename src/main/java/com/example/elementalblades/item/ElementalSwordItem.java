@@ -8,6 +8,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,6 +35,10 @@ import java.util.List;
  */
 public abstract class ElementalSwordItem extends SwordItem {
     private static final String TAG_READY = "EbReady";
+    private static final String TAG_KILLS = "EbKills";
+
+    /** Мастерство: сколько убийств мобов этим оружием нужно, чтобы открыть скилл 1 (Z), 2 (X) и 3 (C). */
+    public static final int[] UNLOCK_KILLS = {25, 50, 100};
 
     private final int themeColor;
     private final int[] cooldowns;
@@ -121,11 +127,60 @@ public abstract class ElementalSwordItem extends SwordItem {
         return (int) left;
     }
 
+    // ------------------------------------------------------------------ мастерство
+
+    public static int unlockKills(int index) {
+        return UNLOCK_KILLS[Math.max(0, Math.min(index, UNLOCK_KILLS.length - 1))];
+    }
+
+    /** Сколько мобов убито этим оружием (хранится в его NBT, поэтому видно и клиенту). */
+    public static int getKills(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? 0 : tag.getInt(TAG_KILLS);
+    }
+
+    public static boolean isUnlocked(ItemStack stack, int index) {
+        return getKills(stack) >= unlockKills(index);
+    }
+
+    /** Засчитать убийство моба этим оружием; открывает скиллы по достижении порогов. Только на сервере. */
+    public void addKill(ServerPlayer player, ItemStack stack) {
+        int before = getKills(stack);
+        int now = before + 1;
+        stack.getOrCreateTag().putInt(TAG_KILLS, now);
+        for (int i = 0; i < skillCount(); i++) {
+            if (before < unlockKills(i) && now >= unlockKills(i)) {
+                ServerLevel level = player.serverLevel();
+                player.displayClientMessage(Component.translatable("hud.elementalblades.unlocked",
+                        Component.translatable("hud." + skillNameKey(i))).withStyle(style -> style.withColor(themeColor)), true);
+                level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.0F);
+                Arcane.groundSeal(level, player.position(), 3.2F, themeColor, glyphModel(), Arcane.SEAL, 30);
+                Arcane.impact(level, player.position(), 5.0F, themeColor);
+                return;
+            }
+        }
+        int next = -1;
+        for (int i = 0; i < skillCount(); i++) {
+            if (now < unlockKills(i)) {
+                next = unlockKills(i);
+                break;
+            }
+        }
+        player.displayClientMessage(Component.translatable("hud.elementalblades.progress", now,
+                next < 0 ? Component.translatable("hud.elementalblades.max") : Component.literal(String.valueOf(next)))
+                .withStyle(style -> style.withColor(themeColor)), true);
+    }
+
     // ------------------------------------------------------------------ применение
 
     /** Применить скилл index, если он готов. Вызывать только на сервере. */
     public boolean tryCast(ServerLevel level, ServerPlayer player, ItemStack stack, int index, InteractionHand hand) {
         if (index < 0 || index >= skillCount()) {
+            return false;
+        }
+        if (!player.isCreative() && !isUnlocked(stack, index)) {
+            player.displayClientMessage(Component.translatable("hud.elementalblades.locked",
+                    unlockKills(index) - getKills(stack), getKills(stack), unlockKills(index)), true);
             return false;
         }
         if (cooldownLeft(stack, index, level.getGameTime()) > 0) {
@@ -198,12 +253,15 @@ public abstract class ElementalSwordItem extends SwordItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         for (int i = 0; i < skillCount(); i++) {
             String key = skillNameKey(i);
+            final boolean open = isUnlocked(stack, i);
             tooltip.add(Component.literal("[" + (i + 1) + "] ")
                     .append(Component.translatable(key))
                     .append(" — ")
                     .append(Component.translatable(key + ".desc"))
-                    .withStyle(style -> style.withColor(themeColor)));
+                    .append(open ? Component.empty() : Component.translatable("tooltip.elementalblades.needs", unlockKills(i)))
+                    .withStyle(style -> style.withColor(open ? themeColor : 0x777777)));
         }
+        tooltip.add(Component.translatable("tooltip.elementalblades.mastery", getKills(stack)).withStyle(ChatFormatting.GOLD));
         String id = getDescriptionId();
         tooltip.add(Component.translatable(id + ".tooltip.passive").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(id + ".tooltip.held").withStyle(ChatFormatting.DARK_GRAY));

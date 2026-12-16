@@ -1,6 +1,8 @@
 package com.example.elementalblades.util;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
@@ -32,6 +34,8 @@ public final class Arcane {
     public static final int SLASH = 9;
     public static final int RUNES = 10;
     public static final int CRYSTAL = 11;
+    /** Звезда-вспышка с лучами (вертикальный узор, для billboard). */
+    public static final int RAYS = 12;
     public static final int GLYPH_FIRE = 21;
     public static final int GLYPH_WATER = 22;
     public static final int GLYPH_STORM = 23;
@@ -219,6 +223,80 @@ public final class Arcane {
             TaskScheduler.schedule(6, () -> v.shrinkAndRemove(4));
         }
         ring(level, pos, size * 0.3F, size * 1.6F, color, 7);
+        if (size >= 11.0F) {
+            grand(level, pos, size, color);
+        }
+    }
+
+    // ------------------------------------------------------------------ грандиозные эффекты
+
+    /**
+     * Грандиозный финал большого взрыва: луч света в небо, звезда с лучами, расширяющаяся энергетическая
+     * сфера и двойная спираль из искр. Вызывается из impact() для взрывов размером от 11.
+     */
+    private static void grand(ServerLevel level, Vec3 pos, float size, int color) {
+        final float s = size / 12.0F;
+        pillar(level, pos, 46.0F, 5.5F * s, color, 26);
+        pillar(level, pos, 46.0F, 1.9F * s, light(color), 22);
+        sun(level, pos.add(0.0, 2.6 * s, 0.0), size * 1.15F, color, 22);
+        shockSphere(level, pos.add(0.0, 1.0, 0.0), size * 0.15F, size * 1.5F, light(color), 9);
+        helix(level, ParticleTypes.END_ROD, pos, 12.0F * s, 2.6F * s, 16);
+    }
+
+    /** Звезда-вспышка с лучами: всегда повёрнута к игроку, два слоя лучей медленно вращаются в разные стороны. */
+    public static List<Visual> sun(ServerLevel level, Vec3 center, float size, int color, int life) {
+        final List<Visual> out = new ArrayList<>();
+        final int open = 6;
+        for (int k = 0; k < 2; k++) {
+            final float dir = k == 0 ? 1.0F : -1.0F;
+            final float start = k * 11.0F;
+            final Quaternionf q0 = new Quaternionf().rotateZ((float) Math.toRadians(start));
+            final Visual v = Visual.billboard(level, RAYS, k == 0 ? color : light(color), center,
+                    new Vector3f(size * 0.2F, size * 0.2F, 1.0F), q0);
+            final float big = k == 0 ? size : size * 0.72F;
+            v.animate(Vec3.ZERO, new Vector3f(big, big, 1.0F), q0, open);
+            final int n = Math.max(1, (life - open) / 8);
+            final int step = Math.max(2, (life - open - 6) / n);
+            final float total = Math.min(n * 70.0F, 160.0F);
+            for (int i = 1; i <= n; i++) {
+                final Quaternionf q = new Quaternionf().rotateZ((float) Math.toRadians(start + dir * total * i / n));
+                TaskScheduler.schedule(open + (i - 1) * step, () -> v.spinTo(q, step));
+            }
+            TaskScheduler.schedule(Math.max(open + 2, life - 6), () -> v.shrinkAndRemove(6));
+            out.add(v);
+        }
+        final Visual core = Visual.cube(level, Blocks.WHITE_CONCRETE, center, size * 0.05F);
+        core.resize(size * 0.13F, size * 0.13F, size * 0.13F, open);
+        TaskScheduler.schedule(Math.max(open + 2, life - 6), () -> core.shrinkAndRemove(6));
+        out.add(core);
+        return out;
+    }
+
+    /** Расширяющаяся энергетическая сфера: три взаимно перпендикулярных кольца растут из точки. */
+    public static void shockSphere(ServerLevel level, Vec3 center, float from, float to, int color, int ticks) {
+        final Quaternionf[] rots = {
+                new Quaternionf(),
+                new Quaternionf().rotateX((float) Math.toRadians(90.0)),
+                new Quaternionf().rotateZ((float) Math.toRadians(90.0))};
+        for (Quaternionf q : rots) {
+            final Visual v = Visual.sprite(level, RING, color, center, flat(from), q);
+            v.animate(Vec3.ZERO, flat(to), q, ticks);
+            TaskScheduler.schedule(ticks + 1, () -> v.shrinkAndRemove(3));
+        }
+    }
+
+    /** Двойная спираль из частиц, поднимающаяся от base на height за ticks тиков. */
+    public static void helix(ServerLevel level, ParticleOptions particle, Vec3 base, float height, float radius, int ticks) {
+        final int steps = Math.max(2, ticks);
+        TaskScheduler.repeat(steps, 1, i -> {
+            final double t = (i + 1) / (double) steps;
+            for (int strand = 0; strand < 2; strand++) {
+                final double a = t * 3.0 * Math.PI * 2.0 + strand * Math.PI;
+                final double r = radius * (1.0 - 0.35 * t);
+                level.sendParticles(particle, base.x + Math.cos(a) * r, base.y + t * height, base.z + Math.sin(a) * r,
+                        Fx.n(2), 0.05, 0.05, 0.05, 0.0);
+            }
+        });
     }
 
     /** Светящийся шар: три пересекающиеся плоскости свечения и белое ядро. Можно переносить якорь. */

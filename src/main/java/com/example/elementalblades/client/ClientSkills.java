@@ -82,13 +82,18 @@ public final class ClientSkills {
         g.fill(x, top, x + 2, top + HEADER_HEIGHT - 2, theme);
         // в меню названия всегда английские (отдельные ключи hud.*), чтобы не зависеть от языка клиента
         g.drawString(font, Component.translatable("hud." + sword.getDescriptionId()), x + 6, top + 3, theme, true);
+        String killsText = Component.translatable("hud.elementalblades.kills", ElementalSwordItem.getKills(stack)).getString();
+        g.drawString(font, killsText, x + WIDTH - font.width(killsText) - 4, top + 3, 0xFFFFD27A, true);
 
         for (int i = 0; i < rows; i++) {
             int y = top + HEADER_HEIGHT + i * ROW_HEIGHT;
             int bottom = y + ROW_HEIGHT - 2;
             int left = sword.cooldownLeft(stack, i, now);
             int total = Math.max(1, sword.getSkillCooldown(i));
-            boolean ready = left <= 0;
+            int kills = ElementalSwordItem.getKills(stack);
+            int need = ElementalSwordItem.unlockKills(i);
+            boolean unlocked = kills >= need || (mc.player != null && mc.player.isCreative());
+            boolean ready = left <= 0 && unlocked;
 
             // фон строки; слева полоска цвета стихии, когда скилл готов
             g.fill(x, y, x + WIDTH, bottom, 0xA0000000);
@@ -109,9 +114,12 @@ public final class ClientSkills {
             int barW = WIDTH - 24 - 6;
             int barY = bottom - 6;
             g.fill(barX, barY, barX + barW, barY + 3, 0xFF202020);
-            float filled = ready ? 1.0F : 1.0F - (float) left / total;
-            g.fill(barX, barY, barX + Mth.floor(barW * filled), barY + 3, ready ? theme : 0xFF707070);
-            if (!ready) {
+            float filled = !unlocked ? Math.min(1.0F, (float) kills / need) : (ready ? 1.0F : 1.0F - (float) left / total);
+            g.fill(barX, barY, barX + Mth.floor(barW * filled), barY + 3, ready ? theme : (unlocked ? 0xFF707070 : 0xFF8A6A20));
+            if (!unlocked) {
+                String progress = kills + "/" + need;
+                g.drawString(font, progress, x + WIDTH - font.width(progress) - 4, y + 3, 0xFFFFD27A, true);
+            } else if (!ready) {
                 String seconds = String.format("%.1f", left / 20.0F);
                 g.drawString(font, seconds, x + WIDTH - font.width(seconds) - 4, y + 3, 0xFFFFFFFF, true);
             }

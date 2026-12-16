@@ -89,6 +89,21 @@ public final class Visual {
         });
     }
 
+    /**
+     * Спрайт, который всегда повёрнут лицом к игроку (billboard). Узор должен лежать в плоскости XY
+     * (вертикальные узоры вроде RAYS); поворот rot вращает его в плоскости экрана.
+     */
+    public static Visual billboard(ServerLevel level, int model, int color, Vec3 center, Vector3f scale, Quaternionf rot) {
+        final ItemStack stack = new ItemStack(ModItems.FX.get());
+        stack.getOrCreateTag().putInt("CustomModelData", model);
+        stack.getOrCreateTag().putInt("fxColor", color & 0xFFFFFF);
+        return spawn(level, EntityType.ITEM_DISPLAY, center, false, scale, rot, tag -> {
+            tag.put("item", stack.save(new CompoundTag()));
+            tag.putString("item_display", "fixed");
+            tag.putString("billboard", "center");
+        });
+    }
+
     /** Плоский диск (тонкая плита), плоскость которой перпендикулярна normal. twist — поворот вокруг нормали. */
     public static Visual disc(ServerLevel level, Block block, Vec3 center, float diameter, float thickness,
                               Vec3 normal, float twist) {

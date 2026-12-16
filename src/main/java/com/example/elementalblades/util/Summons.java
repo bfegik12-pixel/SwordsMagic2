@@ -2,7 +2,9 @@ package com.example.elementalblades.util;
 
 import com.example.elementalblades.ElementalBlades;
 import net.minecraft.core.particles.ParticleTypes;
+import com.example.elementalblades.item.NecromancerStaffItem;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -241,11 +243,41 @@ public final class Summons {
         }
     }
 
-    /** Призванные не наносят урон владельцу и друг другу (в том числе стрелами). */
+    /** Владелец призванного существа (если он сейчас на сервере). */
+    public static ServerPlayer ownerOf(Entity summon) {
+        if (summon.getServer() == null) {
+            return null;
+        }
+        for (String tag : summon.getTags()) {
+            if (tag.startsWith(OWNER_PREFIX)) {
+                try {
+                    return summon.getServer().getPlayerList().getPlayer(UUID.fromString(tag.substring(OWNER_PREFIX.length())));
+                } catch (IllegalArgumentException e) {
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Нежить и посох некроманта не вредят игрокам: призванные не наносят урон никаким игрокам,
+     * а владелец с посохом в руке не наносит урон другим игрокам (ни ударом, ни скиллами).
+     * Также призванные не бьют владельца и друг друга (в том числе стрелами).
+     */
     @SubscribeEvent
     public static void onAttack(LivingAttackEvent event) {
         Entity attacker = event.getSource().getEntity();
-        if (attacker == null || !attacker.getTags().contains(TAG)) {
+        if (attacker == null) {
+            return;
+        }
+        if (event.getEntity() instanceof Player
+                && ((attacker instanceof Player p && p.getMainHandItem().getItem() instanceof NecromancerStaffItem)
+                || attacker.getTags().contains(TAG))) {
+            event.setCanceled(true);
+            return;
+        }
+        if (!attacker.getTags().contains(TAG)) {
             return;
         }
         LivingEntity victim = event.getEntity();

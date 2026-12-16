@@ -72,6 +72,12 @@
   },
   {
    "predicate": {
+    "custom_model_data": 12
+   },
+   "model": "elementalblades:item/fx/rays"
+  },
+  {
+   "predicate": {
     "custom_model_data": 21
    },
    "model": "elementalblades:item/fx/glyph_fire"

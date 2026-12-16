@@ -21,6 +21,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Посох некроманта: Костяной отряд, Орда мертвецов, Страж смерти.
  * Главная сила посоха — призванная нежить: она сражается на твоей стороне и не трогает тебя.
@@ -34,6 +37,17 @@ public class NecromancerStaffItem extends ElementalSwordItem {
 
     public NecromancerStaffItem(Properties properties) {
         super(properties, 2, -2.6F, COLOR, new int[] {160, 380, 600});
+    }
+
+    /** Враги вокруг точки: без игроков (посох некроманта не вредит другим игрокам). */
+    private static List<LivingEntity> foes(ServerLevel level, Player player, Vec3 center, double radius) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (LivingEntity e : Fx.enemiesAround(level, player, center, radius)) {
+            if (!(e instanceof Player)) {
+                out.add(e);
+            }
+        }
+        return out;
     }
 
     /** Общая вспышка появления: малая печать, столб души и кристаллы. */
@@ -96,7 +110,7 @@ public class NecromancerStaffItem extends ElementalSwordItem {
         Arcane.ring(level, target, 2.0F, 14.0F, COLOR, 9);
 
         // враги в круге оглушены и отброшены
-        for (LivingEntity e : Fx.enemiesAround(level, player, target, 5.0)) {
+        for (LivingEntity e : foes(level, player, target, 5.0)) {
             Fx.magic(player, e, 3.0F);
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 2));
         }
@@ -156,7 +170,7 @@ public class NecromancerStaffItem extends ElementalSwordItem {
 
         // волна душ: урон, иссушение и лечение владельца
         int hits = 0;
-        for (LivingEntity e : Fx.enemiesAround(level, player, center.add(0.0, 1.0, 0.0), radius)) {
+        for (LivingEntity e : foes(level, player, center.add(0.0, 1.0, 0.0), radius)) {
             Fx.magic(player, e, 7.0F);
             e.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 1));
             Fx.launch(e, new Vec3(0.0, 0.6, 0.0));
@@ -203,6 +217,9 @@ public class NecromancerStaffItem extends ElementalSwordItem {
     /** Удар: иссушение и немного жизни владельцу. */
     @Override
     protected void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker) {
+        if (target instanceof Player) {
+            return;
+        }
         target.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));
         attacker.heal(1.0F);
         Vec3 c = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
