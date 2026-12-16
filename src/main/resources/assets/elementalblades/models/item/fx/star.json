@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/star_glow",
-  "line": "elementalblades:effect/star_line",
-  "particle": "elementalblades:effect/star_line"
+  "glow": "elementalblades:item/effect/star_glow",
+  "line": "elementalblades:item/effect/star_line",
+  "particle": "elementalblades:item/effect/star_line"
  },
  "elements": [
   {

@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/ring_glow",
-  "line": "elementalblades:effect/ring_line",
-  "particle": "elementalblades:effect/ring_line"
+  "glow": "elementalblades:item/effect/ring_glow",
+  "line": "elementalblades:item/effect/ring_line",
+  "particle": "elementalblades:item/effect/ring_line"
  },
  "elements": [
   {

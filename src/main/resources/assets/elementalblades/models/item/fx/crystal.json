@@ -1,8 +1,8 @@
 {
  "textures": {
-  "c": "elementalblades:effect/crystal",
-  "k": "elementalblades:effect/crystal_core",
-  "particle": "elementalblades:effect/crystal"
+  "c": "elementalblades:item/effect/crystal",
+  "k": "elementalblades:item/effect/crystal_core",
+  "particle": "elementalblades:item/effect/crystal"
  },
  "elements": [
   {

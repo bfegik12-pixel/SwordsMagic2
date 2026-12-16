@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:item/generated",
  "textures": {
-  "layer0": "elementalblades:effect/orb_line"
+  "layer0": "elementalblades:item/effect/orb_line"
  },
  "overrides": [
   {
@@ -111,6 +111,18 @@
     "custom_model_data": 27
    },
    "model": "elementalblades:item/fx/glyph_magma"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 28
+   },
+   "model": "elementalblades:item/fx/glyph_necro"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 29
+   },
+   "model": "elementalblades:item/fx/glyph_astral"
   }
  ]
 }

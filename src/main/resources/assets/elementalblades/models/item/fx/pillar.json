@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/pillar_glow",
-  "line": "elementalblades:effect/pillar_line",
-  "particle": "elementalblades:effect/pillar_line"
+  "glow": "elementalblades:item/effect/pillar_glow",
+  "line": "elementalblades:item/effect/pillar_line",
+  "particle": "elementalblades:item/effect/pillar_line"
  },
  "elements": [
   {

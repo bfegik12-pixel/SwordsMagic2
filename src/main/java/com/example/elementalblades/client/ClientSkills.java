@@ -80,7 +80,8 @@ public final class ClientSkills {
         // шапка: название оружия
         g.fill(x, top, x + WIDTH, top + HEADER_HEIGHT - 2, 0xB0000000);
         g.fill(x, top, x + 2, top + HEADER_HEIGHT - 2, theme);
-        g.drawString(font, stack.getHoverName(), x + 6, top + 3, theme, true);
+        // в меню названия всегда английские (отдельные ключи hud.*), чтобы не зависеть от языка клиента
+        g.drawString(font, Component.translatable("hud." + sword.getDescriptionId()), x + 6, top + 3, theme, true);
 
         for (int i = 0; i < rows; i++) {
             int y = top + HEADER_HEIGHT + i * ROW_HEIGHT;
@@ -100,7 +101,7 @@ public final class ClientSkills {
             g.drawCenteredString(font, key, x + 11, y + (ROW_HEIGHT - 2 - 8) / 2, ready ? 0xFFFFFFFF : 0xFF888888);
 
             // название скилла
-            Component name = Component.translatable(sword.skillNameKey(i));
+            Component name = Component.translatable("hud." + sword.skillNameKey(i));
             g.drawString(font, name, x + 24, y + 3, ready ? 0xFFE0E0E0 : 0xFF888888, true);
 
             // полоса кулдауна и секунды

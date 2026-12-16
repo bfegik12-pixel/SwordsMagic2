@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/orb_glow",
-  "line": "elementalblades:effect/orb_line",
-  "particle": "elementalblades:effect/orb_line"
+  "glow": "elementalblades:item/effect/orb_glow",
+  "line": "elementalblades:item/effect/orb_line",
+  "particle": "elementalblades:item/effect/orb_line"
  },
  "elements": [
   {

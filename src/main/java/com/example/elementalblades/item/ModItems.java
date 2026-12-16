@@ -19,6 +19,8 @@ public final class ModItems {
     public static final RegistryObject<Item> SAND_CORE = core("sand_core");
     public static final RegistryObject<Item> NATURE_CORE = core("nature_core");
     public static final RegistryObject<Item> MAGMA_CORE = core("magma_core");
+    public static final RegistryObject<Item> NECRO_CORE = core("necro_core");
+    public static final RegistryObject<Item> ASTRAL_CORE = core("astral_core");
 
     /** Служебный предмет-носитель визуальных эффектов (печати, лучи); не крафтится и скрыт из вкладки. */
     public static final RegistryObject<Item> FX = ITEMS.register("fx", () -> new Item(new Item.Properties()));
@@ -43,6 +45,14 @@ public final class ModItems {
     // --- Булава (тяжёлое оружие с той же системой скиллов Z / X / C)
     public static final RegistryObject<Item> MAGMA_MACE = ITEMS.register("magma_mace",
             () -> new MagmaMaceItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
+    // --- Посох некроманта (призывает нежить; те же скиллы Z / X / C)
+    public static final RegistryObject<Item> NECROMANCER_STAFF = ITEMS.register("necromancer_staff",
+            () -> new NecromancerStaffItem(new Item.Properties().rarity(Rarity.EPIC)));
+
+    // --- Астральный посох (космическая магия; те же скиллы Z / X / C)
+    public static final RegistryObject<Item> ASTRAL_STAFF = ITEMS.register("astral_staff",
+            () -> new AstralStaffItem(new Item.Properties().rarity(Rarity.EPIC)));
 
     private static RegistryObject<Item> core(String name) {
         return ITEMS.register(name, () -> new Item(new Item.Properties().rarity(Rarity.RARE)));

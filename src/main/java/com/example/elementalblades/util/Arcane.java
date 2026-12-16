@@ -39,6 +39,8 @@ public final class Arcane {
     public static final int GLYPH_SAND = 25;
     public static final int GLYPH_NATURE = 26;
     public static final int GLYPH_MAGMA = 27;
+    public static final int GLYPH_NECRO = 28;
+    public static final int GLYPH_ASTRAL = 29;
 
     private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
 

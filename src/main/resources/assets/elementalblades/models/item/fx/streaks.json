@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/streaks_glow",
-  "line": "elementalblades:effect/streaks_line",
-  "particle": "elementalblades:effect/streaks_line"
+  "glow": "elementalblades:item/effect/streaks_glow",
+  "line": "elementalblades:item/effect/streaks_line",
+  "particle": "elementalblades:item/effect/streaks_line"
  },
  "elements": [
   {

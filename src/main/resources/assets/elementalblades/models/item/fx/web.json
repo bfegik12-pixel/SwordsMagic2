@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/web_glow",
-  "line": "elementalblades:effect/web_line",
-  "particle": "elementalblades:effect/web_line"
+  "glow": "elementalblades:item/effect/web_glow",
+  "line": "elementalblades:item/effect/web_line",
+  "particle": "elementalblades:item/effect/web_line"
  },
  "elements": [
   {

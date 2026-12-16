@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/runes_glow",
-  "line": "elementalblades:effect/runes_line",
-  "particle": "elementalblades:effect/runes_line"
+  "glow": "elementalblades:item/effect/runes_glow",
+  "line": "elementalblades:item/effect/runes_line",
+  "particle": "elementalblades:item/effect/runes_line"
  },
  "elements": [
   {

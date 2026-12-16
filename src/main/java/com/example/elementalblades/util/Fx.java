@@ -140,6 +140,9 @@ public final class Fx {
         if (entity.isAlliedTo(owner)) {
             return false;
         }
+        if (Summons.isSummonOf(owner, entity)) {
+            return false;
+        }
         if (entity instanceof TamableAnimal pet && pet.isOwnedBy(owner)) {
             return false;
         }

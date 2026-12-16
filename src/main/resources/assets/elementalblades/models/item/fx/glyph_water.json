@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/glyph_water_glow",
-  "line": "elementalblades:effect/glyph_water_line",
-  "particle": "elementalblades:effect/glyph_water_line"
+  "glow": "elementalblades:item/effect/glyph_water_glow",
+  "line": "elementalblades:item/effect/glyph_water_line",
+  "particle": "elementalblades:item/effect/glyph_water_line"
  },
  "elements": [
   {

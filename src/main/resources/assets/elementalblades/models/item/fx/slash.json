@@ -1,8 +1,8 @@
 {
  "textures": {
-  "glow": "elementalblades:effect/slash_glow",
-  "line": "elementalblades:effect/slash_line",
-  "particle": "elementalblades:effect/slash_line"
+  "glow": "elementalblades:item/effect/slash_glow",
+  "line": "elementalblades:item/effect/slash_line",
+  "particle": "elementalblades:item/effect/slash_line"
  },
  "elements": [
   {
